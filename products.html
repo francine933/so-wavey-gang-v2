@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Products - SO WAVEY GANG</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Extra CSS just for this product page */
+    .size-btn {
+      background: var(--black);
+      color: var(--white);
+      border: 2px solid var(--lime);
+      padding: 10px 18px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.2s;
+    }
+    .size-btn:hover, .size-btn.active {
+      background: var(--lime);
+      color: var(--black);
+    }
+    #orderText { 
+      width:100%; 
+      height:120px; 
+      margin-top:10px; 
+      background:#111; 
+      color:var(--lime); 
+      border:1px solid var(--lime); 
+      padding:10px; 
+      font-family:monospace;
+      border-radius:4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>SO WAVEY GANG</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="products.html">Products</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2 style="color:var(--lime)">Vintage Black Tee</h2>
+    <p style="margin-bottom:1rem">Premium cotton. Vintage wave logo. Ride the tide 🌊</p>
+    <p style="font-size:1.5rem; color:var(--lime); margin-bottom:1.5rem">K250.00</p>
+
+    <!-- 1. IMAGE SLIDER WITH 5 PICS -->
+    <div class="slider" style="margin-bottom:2rem">
+      <div class="slides" id="productSlides">
+        <img src="images/IMG-20260709-WA0014.jpg" alt="Front View">
+        <img src="images/IMG-20260709-WA0015.jpg" alt="Back View">
+        <img src="images/IMG-20260709-WA0016.jpg" alt="Side View">
+        <img src="images/IMG-20260709-WA0017.jpg" alt="Logo Closeup">
+        <img src="images/IMG-20260709-WA0018.jpg" alt="On Model">
+      </div>
+      <button class="slider-btn prev" onclick="moveProductSlide(-1)">❮</button>
+      <button class="slider-btn next" onclick="moveProductSlide(1)">❯</button>
+    </div>
+
+    <!-- 2. SIZE + QUANTITY + ADD TO CART -->
+    <div class="product-card">
+      <h3 style="color:var(--lime); margin-bottom:1rem">Select Options</h3>
+      
+      <div class="product-options">
+        <label><b>Size:</b></label><br>
+        <div style="display:flex; gap:10px; margin:10px 0;">
+          <button type="button" class="size-btn" onclick="selectSize(this, 'S')">S</button>
+          <button type="button" class="size-btn" onclick="selectSize(this, 'M')">M</button>
+          <button type="button" class="size-btn" onclick="selectSize(this, 'L')">L</button>
+          <button type="button" class="size-btn" onclick="selectSize(this, 'XL')">XL</button>
+        </div>
+
+        <label><b>Quantity:</b></label><br>
+        <input type="number" id="qty" value="1" min="1" style="width:80px; margin:10px 0">
+      </div>
+
+      <button class="btn" onclick="addToCart()">Add to Cart</button>
+    </div>
+
+    <!-- 3. CART / ORDER SUMMARY BOX -->
+    <div class="product-card" id="cartBox" style="margin-top:2rem; display:none">
+      <h3 style="color:var(--lime)">Your Order</h3>
+      <div id="cartItems" style="margin-bottom:1rem"></div>
+      <p><b>Total Items: </b><span id="totalQty">0</span></p>
+      
+      <button class="btn" onclick="copyOrder()">1. Copy Order Message</button>
+      <p style="font-size:0.9rem; margin-top:10px">2. Paste it on WhatsApp and send to us</p>
+      <textarea id="orderText" readonly></textarea>
+    </div>
+
+  </div>
+
+  <footer>© 2026 SO WAVEY GANG | Mufulira, Zambia</footer>
+
+<script>
+let cart = [];
+let currentSize = "";
+
+let productSlideIndex = 0;
+function moveProductSlide(n){
+  let slides = document.getElementById('productSlides');
+  let total = slides.children.length;
+  productSlideIndex = (productSlideIndex + n + total) % total;
+  slides.style.transform = `translateX(-${productSlideIndex * 100}%)`;
+}
+
+function selectSize(btn, size){
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentSize = size;
+}
+
+function addToCart(){
+  if(currentSize === ""){
+    alert("Please select a size first");
+    return;
+  }
+  let qty = document.getElementById('qty').value;
+  cart.push({name: "Vintage Black Tee", price: 250, size: currentSize, qty: qty});
+  
+  updateCart();
+  alert(currentSize + " x" + qty + " Added to cart!");
+  document.getElementById('qty').value = 1; // reset qty
+}
+
+function updateCart(){
+  document.getElementById('cartBox').style.display = 'block';
+  let cartHTML = "";
+  let totalQty = 0;
+  let orderMessage = "Hi SO WAVEY GANG! I want to order:\n\n";
+  
+  cart.forEach((item, i) => {
+    cartHTML += `<p>${i+1}. ${item.name} - Size: ${item.size} - Qty: ${item.qty} - K${item.price * item.qty}</p>`;
+    orderMessage += `${i+1}. ${item.name} | Size: ${item.size} | Qty: ${item.qty}\n`;
+    totalQty += parseInt(item.qty);
+  });
+  
+  orderMessage += `\nTotal Items: ${totalQty}\nThank you!`;
+  
+  document.getElementById('cartItems').innerHTML = cartHTML;
+  document.getElementById('totalQty').innerText = totalQty;
+  document.getElementById('orderText').value = orderMessage;
+}
+
+function copyOrder(){
+  let text = document.getElementById('orderText');
+  text.select();
+  document.execCommand('copy');
+  alert("Order copied! Now go to WhatsApp and paste it.");
+}
+</script>
+</body>
+</html>
